@@ -28,7 +28,7 @@ async function run() {
 
     const foodsCollection = client.db("Foods").collection("foodsCollections");
 
-    // show 6 featured products
+    // show 6 featured foods
     app.get("/featured-foods", async (req, res) => {
       const featuredFoods = await foodsCollection
         .find()
@@ -36,6 +36,13 @@ async function run() {
         .limit(6)
         .toArray();
       res.send(featuredFoods);
+    });
+
+    // show  available foods
+    app.get("/available-foods", async (req, res) => {
+      const cursor = foodsCollection.find();
+      const result = await cursor.toArray();
+      res.send(result);
     });
 
     // Send a ping to confirm a successful connection
