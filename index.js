@@ -52,6 +52,10 @@ async function run() {
       res.send(result);
     });
 
+    app.post('/users', async(req, res) => {
+        console.log('data in the server', req.body)
+    })
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
