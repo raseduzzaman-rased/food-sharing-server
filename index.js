@@ -52,9 +52,12 @@ async function run() {
       res.send(result);
     });
 
-    app.post('/users', async(req, res) => {
-        console.log('data in the server', req.body)
-    })
+    app.post("/users", async (req, res) => {
+      console.log("data in the server", req.body);
+      const newUser = req.body;
+      const result = await foodsCollection.insertOne(newUser);
+      res.send(result);
+    });
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
