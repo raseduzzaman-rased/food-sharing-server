@@ -96,6 +96,33 @@ async function run() {
       res.send(result);
     });
 
+    app.get("/manage-my-foods/:id", async (req, res) => {
+      const id = req.params.id;
+      const food = await addFoodCollection.findOne({ _id: new ObjectId(id) });
+      res.send(food);
+    });
+
+    app.put("/updated-food-details/:id", async (req, res) => {
+      const id = req.params.id;
+      const updatedData = req.body;
+
+      const filter = { _id: new ObjectId(id) };
+      const updateDoc = {
+        $set: {
+          name: updatedData.name,
+          image: updatedData.image,
+          quantity: updatedData.quantity,
+          location: updatedData.location,
+          description: updatedData.description,
+          postedAt: updatedData.postedAt,
+          category: updatedData.category,
+          price: updatedData.price,
+        },
+      };
+      const result = await addFoodCollection.updateOne(filter, updateDoc);
+      res.send(result);
+    });
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
