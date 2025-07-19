@@ -3,8 +3,9 @@ const cors = require("cors");
 const app = express();
 const port = process.env.PORT || 3000;
 const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
-
+const admin = require("firebase-admin");
 require("dotenv").config();
+var serviceAccount = require("./food-sharing-website-efe15-firebase-adminsdk-fbsvc-6cf9176835.json");
 
 //middleware
 app.use(cors());
@@ -20,6 +21,30 @@ const client = new MongoClient(uri, {
     deprecationErrors: true,
   },
 });
+
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount),
+});
+
+const verifyFirebaseToken = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ message: "Unauthorized: No token provided" });
+  }
+
+  const idToken = authHeader.split(" ")[1];
+
+  try {
+    const decodedToken = await admin.auth().verifyIdToken(idToken);
+    req.firebaseUser = decodedToken; // You can access user info like uid, email, etc.
+    next();
+  } catch (error) {
+    return res
+      .status(401)
+      .json({ message: "Unauthorized: Invalid token from catch" });
+  }
+};
 
 async function run() {
   try {
@@ -135,7 +160,10 @@ async function run() {
 }
 run().catch(console.dir);
 
-app.get("/", (req, res) => {
+app.get("/", verifyFirebaseToken, async (req, res) => {
+  console.log("done");
+  console.log(req.firebaseUser);
+
   res.send("Food is cooking");
 });
 
