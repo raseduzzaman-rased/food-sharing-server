@@ -27,6 +27,7 @@ async function run() {
     await client.connect();
 
     const foodsCollection = client.db("Foods").collection("foodsCollections");
+    const requestedCollection = client.db("Foods").collection("requestedCollection");
 
     // show 6 featured foods
     app.get("/featured-foods", async (req, res) => {
@@ -44,6 +45,17 @@ async function run() {
       const result = await cursor.toArray();
       res.send(result);
     });
+
+
+
+
+    app.post('/request-food', async (req, res) => {
+        console.log('data in the server', req.body)
+        const newUser = req.body;
+        const result = await requestedCollection.insertOne(newUser)
+        req.send(result)
+    })
+
 
     app.get("/food-details/:id", async (req, res) => {
       const id = req.params.id;
