@@ -27,6 +27,9 @@ async function run() {
     await client.connect();
 
     const foodsCollection = client.db("Foods").collection("foodsCollections");
+    const addFoodCollection = client
+      .db("Foods")
+      .collection("addFoodCollection");
     const requestedCollection = client
       .db("Foods")
       .collection("requestedCollection");
@@ -70,10 +73,26 @@ async function run() {
       res.send(result);
     });
 
+    // sent data to foodsCollection after getting addFood form
     app.post("/users", async (req, res) => {
       console.log("data in the server", req.body);
       const newUser = req.body;
-      const result = await foodsCollection.insertOne(newUser);
+      const result1 = await foodsCollection.insertOne(newUser);
+      const result2 = await addFoodCollection.insertOne(newUser);
+      res.send(result1, result2);
+    });
+
+    app.delete("/manage-my-foods/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await addFoodCollection.deleteOne(query);
+      res.send(result);
+    });
+
+    // get data from addFoodCollection and show manage my food
+    app.get("/manage-my-foods", async (req, res) => {
+      const cursor = addFoodCollection.find();
+      const result = await cursor.toArray();
       res.send(result);
     });
 
